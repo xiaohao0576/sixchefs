@@ -6,6 +6,7 @@ const DISCOUNT_PRODUCT_CATEGORY_ID = 5;
 const PRICELIST_DISCOUNTS = {
     "标准价格表": 0,
     "75折价格": 25,
+    "8折价格": 20,
     "88折价格": 12,
     "9折价格": 10,
     "95折价格": 5,
