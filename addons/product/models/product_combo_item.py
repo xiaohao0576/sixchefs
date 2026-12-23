@@ -8,7 +8,9 @@ class ProductComboItem(models.Model):
     _name = 'product.combo.item'
     _description = "Product Combo Item"
     _check_company_auto = True
+    _order = 'sequence, id'
 
+    sequence = fields.Integer(default=10)
     company_id = fields.Many2one(related='combo_id.company_id', precompute=True, store=True)
     combo_id = fields.Many2one(comodel_name='product.combo', ondelete='cascade', required=True, index=True)
     product_id = fields.Many2one(

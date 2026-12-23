@@ -26,6 +26,27 @@ class TestProductCombo(ProductCommon):
 
         self.assertEqual(combo.combo_item_count, 3)
 
+    def test_combo_item_order(self):
+        combo = self.env['product.combo'].create({
+            'name': "Test combo",
+            'combo_item_ids': [
+                Command.create({'product_id': self._create_product(name="Zebra").id}),
+                Command.create({'product_id': self._create_product(name="Alpha").id}),
+                Command.create({'product_id': self._create_product(name="Beta").id}),
+            ],
+        })
+        first, second, third = combo.combo_item_ids
+        self.assertEqual(first.sequence, 10)
+        self.assertEqual(combo.combo_item_ids.ids, [first.id, second.id, third.id])
+
+        third.sequence = 1
+        combo.invalidate_recordset(['combo_item_ids'])
+        self.assertEqual(combo.combo_item_ids.ids, [third.id, first.id, second.id])
+
+        second.sequence = 1
+        combo.invalidate_recordset(['combo_item_ids'])
+        self.assertEqual(combo.combo_item_ids.ids, [second.id, third.id, first.id])
+
     def test_currency_without_company_set(self):
         self.setup_main_company(currency_code='GBP')
 

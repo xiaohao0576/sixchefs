@@ -90,6 +90,29 @@ class TestPointOfSale(TransactionCase):
         # Check that original product should not be in combo anymore (replace by variants)
         self.assertTrue(original_product_id not in product_combo.combo_item_ids.mapped('product_id').ids, "Original product should not be in combo")
 
+    def test_product_combo_item_order(self):
+        products = self.env['product.product'].create([
+            {'name': 'Zebra'},
+            {'name': 'Alpha'},
+        ])
+        combo = self.env['product.combo'].create({
+            'name': 'Test combo',
+            'combo_item_ids': [
+                Command.create({'product_id': products[0].id}),
+                Command.create({'product_id': products[1].id}),
+            ],
+        })
+        config = self.env['pos.config'].create({'name': 'Test config'})
+        first, second = combo.combo_item_ids
+
+        data = combo._load_pos_data_read(combo, config)
+        self.assertEqual(data[0]['combo_item_ids'], [first.id, second.id])
+
+        second.sequence = 1
+        combo.invalidate_recordset(['combo_item_ids'])
+        data = combo._load_pos_data_read(combo, config)
+        self.assertEqual(data[0]['combo_item_ids'], [second.id, first.id])
+
     def test_pos_bill_digits(self):
         coin = self.env["pos.bill"].create({
             "name": "0.005 not rounded",

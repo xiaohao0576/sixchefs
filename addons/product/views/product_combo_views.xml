@@ -28,6 +28,7 @@
                 </group>
                 <field name="combo_item_ids">
                     <list editable="bottom">
+                        <field name="sequence" widget="handle"/>
                         <field name="currency_id" column_invisible="True"/>
                         <field name="product_id"/>
                         <field
