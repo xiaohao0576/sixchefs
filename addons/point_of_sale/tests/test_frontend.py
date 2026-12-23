@@ -3428,7 +3428,7 @@ class TestUi(TestPointOfSaleHttpCommon):
         lang.write({'thousands_sep': '.', 'decimal_point': ','})
         self.start_tour(f"/pos/ui?config_id={self.main_pos_config.id}", 'test_add_money_button_with_different_decimal_separator', login="pos_user")
 
-    def test_convert_orderlines_to_combo(self):
+    def test_no_combo_recommendation(self):
         setup_product_combo_items(self)
 
         pos_category_ids = self.desks_combo.combo_item_ids[0].product_id.pos_categ_ids.ids
@@ -3670,8 +3670,8 @@ class TestUi(TestPointOfSaleHttpCommon):
         )
 
         self.main_pos_config.with_user(self.pos_user).open_ui()
-        self.start_pos_tour('test_convert_orderlines_to_combo', login="pos_user")
-        self.start_pos_tour('test_convert_orderlines_to_combo_with_upsell', login="pos_user")
+        self.start_pos_tour('test_no_combo_recommendation', login="pos_user")
+        self.start_pos_tour('test_no_combo_recommendation_with_upsell', login="pos_user")
 
     def test_sync_from_ui_one_by_one(self):
         """

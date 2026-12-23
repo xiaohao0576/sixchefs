@@ -5,7 +5,6 @@ import * as PartnerList from "@point_of_sale/../tests/pos/tours/utils/partner_li
 import * as TextInputPopup from "@point_of_sale/../tests/generic_helpers/text_input_popup_util";
 import * as Dialog from "@point_of_sale/../tests/generic_helpers/dialog_util";
 import * as Chrome from "@point_of_sale/../tests/pos/tours/utils/chrome_util";
-import * as ChoseComboPopup from "@point_of_sale/../tests/pos/tours/utils/chose_combo_popup_util";
 import { LONG_PRESS_DURATION } from "@point_of_sale/utils";
 import * as PaymentScreen from "@point_of_sale/../tests/pos/tours/utils/payment_screen_util";
 import * as FeedbackScreen from "@point_of_sale/../tests/pos/tours/utils/feedback_screen_util";
@@ -915,50 +914,13 @@ export function openCartMobile() {
     ];
 }
 
-export function clickApplyCombo(
-    isOptionShown = false,
-    optionsShown = [],
-    optionToChoose = "",
-    dialogStillPresent = false
-) {
-    let id;
-    const steps = [
+export function noComboProposition() {
+    return inLeftSide([
         {
-            content: "Check apply combo button is there",
-            trigger: ".combo-proposition",
+            content: "No combo recommendation is shown",
+            trigger: "body:not(:has(.combo-proposition, .chose-combo-popup))",
         },
-        {
-            content: "Click apply combo button",
-            trigger: ".combo-proposition button.btn",
-            run: "click",
-        },
-    ];
-    if (isOptionShown) {
-        steps.push({
-            content: "Chose combo popup is shown",
-            trigger: ".chose-combo-popup",
-            run({ queryFirst }) {
-                id = queryFirst(`.o_dialog`).getAttribute("id");
-            },
-        });
-        for (const option of optionsShown) {
-            steps.push(ChoseComboPopup.isOptionShown(option));
-        }
-        steps.push(ChoseComboPopup.apply(optionToChoose));
-    }
-    if (dialogStillPresent) {
-        steps.push({
-            content: "Check the modal has been rendered before to close it",
-            trigger: "body",
-            async run({ waitFor }) {
-                await waitFor(`.o_dialog:not(#${id}) .chose-combo-popup`, {
-                    timeout: 1000,
-                });
-            },
-        });
-        steps.push(Dialog.cancel());
-    }
-    return inLeftSide(steps.flat());
+    ]);
 }
 
 export function clickBreakCombo() {

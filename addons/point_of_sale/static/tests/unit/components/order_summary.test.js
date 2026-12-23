@@ -7,6 +7,25 @@ import { queryAll, queryOne } from "@odoo/hoot-dom";
 
 definePosModels();
 
+test("standalone combo items do not show a combo recommendation", async () => {
+    const store = await setupPosEnv();
+    store.addNewOrder();
+    const orderSummary = await mountWithCleanup(OrderSummary);
+
+    for (const productId of [8, 9, 10]) {
+        await store.addLineToCurrentOrder({
+            product_tmpl_id: store.models["product.product"].get(productId).product_tmpl_id,
+            qty: 1,
+        });
+    }
+    await animationFrame();
+
+    expect(orderSummary.state.potentialCombos.length).toBeGreaterThan(0);
+    expect(orderSummary.isComboApplicable).toBe(false);
+    expect(queryAll(".combo-proposition, .chose-combo-popup")).toHaveLength(0);
+    expect(queryAll(".orderline")).toHaveLength(3);
+});
+
 test("getNewLine", async () => {
     const store = await setupPosEnv();
     const order = await getFilledOrder(store);

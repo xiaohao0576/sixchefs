@@ -293,7 +293,7 @@ registry.category("web_tour.tours").add("ProductComboDiscountTour", {
         ].flat(),
 });
 
-registry.category("web_tour.tours").add("test_convert_orderlines_to_combo", {
+registry.category("web_tour.tours").add("test_no_combo_recommendation", {
     steps: () =>
         [
             Chrome.startPoS(),
@@ -304,10 +304,21 @@ registry.category("web_tour.tours").add("test_convert_orderlines_to_combo", {
             ProductScreen.clickDisplayedProduct("Combo Product 4"),
             ProductScreen.clickDisplayedProduct("Combo Product 6"),
 
-            // Convert to combo
-            ProductScreen.clickApplyCombo(),
+            ProductScreen.noComboProposition(),
+            inLeftSide([
+                ...Order.hasLine({ productName: "Combo Product 2", quantity: "1" }),
+                ...Order.hasLine({ productName: "Combo Product 4", quantity: "1" }),
+                ...Order.hasLine({ productName: "Combo Product 6", quantity: "1" }),
+                ...Order.doesNotHaveLine({ productName: "Office Combo" }),
+            ]),
 
-            // Check that orderline is now a combo
+            // Selecting the combo explicitly still opens its configurator.
+            ProductScreen.clickDisplayedProduct("Office Combo"),
+            combo.select("Combo Product 2"),
+            combo.select("Combo Product 4"),
+            combo.select("Combo Product 6"),
+            Dialog.confirm(),
+
             inLeftSide([
                 { ...ProductScreen.clickLine("Office Combo")[0], isActive: ["mobile"] },
                 ...Order.hasLine({
@@ -331,22 +342,16 @@ registry.category("web_tour.tours").add("test_convert_orderlines_to_combo", {
             ProductConfiguratorPopup.selectedColor("Blue"),
             Dialog.proceed({ title: `Second Product 9`, button: "add" }),
 
-            // Convert to combo
-            ProductScreen.clickApplyCombo(
-                true,
-                ["Second Combo Product", "Office Combo"],
-                "Second Combo Product",
-                "Office Combo"
-            ),
-
-            // Check that orderline is now a combo
+            ProductScreen.noComboProposition(),
             inLeftSide([
-                ...Order.hasLine({ productName: "Second Combo Product", quantity: "1" }),
+                ...Order.hasLine({ productName: "Second Product 2", quantity: "1" }),
+                ...Order.hasLine({ productName: "Second Product 4", quantity: "1" }),
                 ...Order.hasLine({
                     productName: "Second Product 9",
                     quantity: "1",
                     attributeLine: "Blue",
                 }),
+                ...Order.doesNotHaveLine({ productName: "Second Combo Product" }),
             ]),
             ProductScreen.clickPayButton(),
             PaymentScreen.clickPaymentMethod("Bank"),
@@ -380,7 +385,7 @@ registry.category("web_tour.tours").add("test_combo_item_image_not_display", {
         ].flat(),
 });
 
-registry.category("web_tour.tours").add("test_convert_orderlines_to_combo_with_upsell", {
+registry.category("web_tour.tours").add("test_no_combo_recommendation_with_upsell", {
     steps: () =>
         [
             Chrome.startPoS(),
@@ -395,38 +400,13 @@ registry.category("web_tour.tours").add("test_convert_orderlines_to_combo_with_u
             ProductScreen.clickDisplayedProduct("Second Product 4"),
             ProductScreen.clickDisplayedProduct("Second Product 6"),
 
+            ProductScreen.noComboProposition(),
             inLeftSide([
-                {
-                    content: "Click apply combo button",
-                    trigger: ".combo-proposition button.btn",
-                    run: "click",
-                },
-                Dialog.is(),
-                {
-                    content: "Check 'Second Combo Product' price",
-                    trigger: ".modal-body .combo-item:eq(0) .fw-bolder:contains('50.00')",
-                },
-                {
-                    content: "Check 'Second Combo Product' save price",
-                    trigger: ".modal-body .combo-item:eq(0) span:contains('11.00')",
-                },
-                {
-                    content: "Check 'Office Combo' price",
-                    trigger: ".modal-body .combo-item:eq(1) .fw-bolder:contains('47.33')",
-                },
-                {
-                    content: "Check 'Office Combo' save price",
-                    trigger: ".modal-body .combo-item:eq(1) span:contains('24.67')",
-                },
-                {
-                    content: "Check 'Third Combo Product' price",
-                    trigger: ".modal-body .combo-item:eq(2) span:contains('80.00')",
-                },
-                {
-                    content: "Check 'Third Combo Product' add price",
-                    trigger: ".modal-body .combo-item:eq(2) span:contains('19.00')",
-                },
-                Dialog.cancel(),
+                ...Order.hasLine({ productName: "Combo Product 2", quantity: "1" }),
+                ...Order.hasLine({ productName: "Second Product 2", quantity: "1" }),
+                ...Order.doesNotHaveLine({ productName: "Office Combo" }),
+                ...Order.doesNotHaveLine({ productName: "Second Combo Product" }),
+                ...Order.doesNotHaveLine({ productName: "Third Combo Product" }),
             ]),
         ].flat(),
 });

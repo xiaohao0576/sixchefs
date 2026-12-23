@@ -1377,7 +1377,7 @@ registry.category("web_tour.tours").add("test_futur_orders_are_not_cancelled", {
         ].flat(),
 });
 
-registry.category("web_tour.tours").add("test_combo_apply_after_preparation", {
+registry.category("web_tour.tours").add("test_no_combo_recommendation_after_preparation", {
     steps: () =>
         [
             Chrome.startPoS(),
@@ -1391,40 +1391,23 @@ registry.category("web_tour.tours").add("test_combo_apply_after_preparation", {
             Chrome.clickPlanButton(),
 
             FloorScreen.clickTable("5"),
-            ...ProductScreen.clickApplyCombo(),
+            ProductScreen.noComboProposition(),
 
             inLeftSide([
-                ...Order.hasLine({ productName: "Office Combo", quantity: "1" }),
-                ...Order.doesNotHaveLine({
-                    productName: "Combo Product 2",
-                    withoutClass: ".orderline-combo",
-                }),
-                ...Order.doesNotHaveLine({
-                    productName: "Combo Product 4",
-                    withoutClass: ".orderline-combo",
-                }),
-                ...Order.doesNotHaveLine({
-                    productName: "Combo Product 6",
-                    withoutClass: ".orderline-combo",
-                }),
+                ...Order.hasLine({ productName: "Combo Product 2", quantity: "1" }),
+                ...Order.hasLine({ productName: "Combo Product 4", quantity: "1" }),
+                ...Order.hasLine({ productName: "Combo Product 6", quantity: "1" }),
+                ...Order.doesNotHaveLine({ productName: "Office Combo" }),
             ]),
 
             refresh(),
 
+            ProductScreen.noComboProposition(),
             inLeftSide([
-                ...Order.hasLine({ productName: "Office Combo", quantity: "1" }),
-                ...Order.doesNotHaveLine({
-                    productName: "Combo Product 2",
-                    withoutClass: ".orderline-combo",
-                }),
-                ...Order.doesNotHaveLine({
-                    productName: "Combo Product 4",
-                    withoutClass: ".orderline-combo",
-                }),
-                ...Order.doesNotHaveLine({
-                    productName: "Combo Product 6",
-                    withoutClass: ".orderline-combo",
-                }),
+                ...Order.hasLine({ productName: "Combo Product 2", quantity: "1" }),
+                ...Order.hasLine({ productName: "Combo Product 4", quantity: "1" }),
+                ...Order.hasLine({ productName: "Combo Product 6", quantity: "1" }),
+                ...Order.doesNotHaveLine({ productName: "Office Combo" }),
             ]),
         ].flat(),
 });

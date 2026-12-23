@@ -391,7 +391,8 @@ export class OrderSummary extends Component {
         return newLine;
     }
     get isComboApplicable() {
-        return this.state.potentialCombos.length > 0;
+        // Keep combo selection explicit instead of recommending it from the order lines.
+        return false;
     }
     getSortedBestPotentialCombos() {
         const bestCombos = {
